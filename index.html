@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>分数 × 分数の計算図</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- フォント追加 -->
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800;900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'M PLUS Rounded 1c', sans-serif;
+    }
+    /* 分数の縦棒 */
+    .fraction-line {
+      height: 4px;
+      width: 100%;
+      background-color: currentColor;
+      margin: 4px 0;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-800 flex flex-col justify-between overflow-x-hidden p-3 md:p-4">
+
+  <!-- 1. コンパクトでハッキリしたヘッダー -->
+  <header class="bg-gradient-to-r from-teal-500 to-emerald-600 text-white shadow-md py-2.5 px-6 rounded-2xl mb-3 flex justify-between items-center">
+    <div class="flex items-center gap-3">
+      <span class="bg-emerald-700 text-xs text-white px-2.5 py-1 rounded-full font-black tracking-wider shadow-inner">小6 算数</span>
+      <h1 class="text-lg md:text-xl font-black tracking-tight">分数 × 分数 の計算シミュレーター</h1>
+    </div>
+    <button 
+      onclick="handleReset()"
+      class="flex items-center gap-1.5 bg-white/20 hover:bg-white/30 active:scale-95 transition px-4 py-2 rounded-xl text-xs md:text-sm font-black text-white"
+    >
+      <!-- リセットアイコン（SVG） -->
+      <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 1121.21 4.89M9 11l3-3 3 3" />
+      </svg>
+      やりなおす
+    </button>
+  </header>
+
+  <!-- 2. メインの3カラム横並びエリア -->
+  <main class="grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-4 items-stretch flex-1">
+    
+    <!-- 左カラム：数値の設定（特大のボタンと特大の数字） -->
+    <section class="md:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-200 p-3 md:p-4 flex flex-col justify-between">
+      <h2 class="text-xs md:text-sm font-black text-slate-600 flex items-center gap-1.5 border-b pb-2 mb-2">
+        <span class="w-2.5 h-4 bg-teal-500 rounded-sm inline-block"></span>
+        分数をきめよう（1〜10）
+      </h2>
+      
+      <!-- 計算式のように横一列に並ぶ数値変更コントロール -->
+      <div class="flex items-center justify-center gap-1.5 md:gap-3 bg-slate-50 p-2.5 md:p-3 rounded-2xl border border-slate-100 my-auto shadow-inner">
+        
+        <!-- かけられる数 (もとの面積) -->
+        <div class="flex flex-col items-center">
+          <span class="text-xs text-teal-800 font-black mb-1.5">もとの面積</span>
+          
+          <div class="flex flex-col items-center bg-white p-2 md:p-3 rounded-xl border-2 border-teal-200 shadow-sm min-w-[110px]">
+            <!-- 分子 A -->
+            <div class="flex items-center gap-1 text-base">
+              <button 
+                id="btn-dec-A"
+                onclick="setValA(state.valA - 1)"
+                class="w-9 h-9 md:w-10 md:h-10 bg-slate-100 hover:bg-teal-100 hover:text-teal-700 active:scale-90 rounded-full flex items-center justify-center font-black text-slate-600 transition text-xl border border-slate-200"
+              >-</button>
+              <span id="label-A" class="w-8 text-center font-black text-3xl md:text-4xl text-slate-800 leading-none">4</span>
+              <button 
+                id="btn-inc-A"
+                onclick="setValA(state.valA + 1)"
+                class="w-9 h-9 md:w-10 md:h-10 bg-slate-100 hover:bg-teal-100 hover:text-teal-700 active:scale-90 rounded-full flex items-center justify-center font-black text-slate-600 transition text-xl border border-slate-200"
+              >+</button>
+            </div>
+            
+            <div class="w-full h-[3px] bg-slate-800 my-2 rounded-full"></div>
+            
+            <!-- 分母 B -->
+            <div class="flex items-center gap-1 text-base">
+              <button 
+                id="btn-dec-B"
+                onclick="changeB(state.valB - 1)"
+                class="w-9 h-9 md:w-10 md:h-10 bg-slate-100 hover:bg-teal-100 hover:text-teal-700 active:scale-90 rounded-full flex items-center justify-center font-black text-slate-600 transition text-xl border border-slate-200"
+              >-</button>
+              <span id="label-B" class="w-8 text-center font-black text-3xl md:text-4xl text-slate-800 leading-none">5</span>
+              <button 
+                id="btn-inc-B"
+                onclick="changeB(state.valB + 1)"
+                class="w-9 h-9 md:w-10 md:h-10 bg-slate-100 hover:bg-teal-100 hover:text-teal-700 active:scale-90 rounded-full flex items-center justify-center font-black text-slate-600 transition text-xl border border-slate-200"
+              >+</button>
+            </div>
+          </div>
+          
+          <span class="text-[11px] font-black text-slate-500 mt-2">㎡ (広さ)</span>
+        </div>
+
+        <!-- かけ算記号 "×" -->
+        <div class="text-2xl md:text-3xl font-black text-slate-300 self-center pt-8">×</div>
+
+        <!-- かける数 (ペンキの量) -->
+        <div class="flex flex-col items-center">
+          <span class="text-xs text-amber-800 font-black mb-1.5">ペンキの量</span>
+          
+          <div class="flex flex-col items-center bg-white p-2 md:p-3 rounded-xl border-2 border-amber-200 shadow-sm min-w-[110px]">
+            <!-- 分子 C -->
+            <div class="flex items-center gap-1 text-base">
+              <button 
+                id="btn-dec-C"
+                onclick="setValC(state.valC - 1)"
+                class="w-9 h-9 md:w-10 md:h-10 bg-slate-100 hover:bg-amber-100 hover:text-amber-700 active:scale-90 rounded-full flex items-center justify-center font-black text-slate-600 transition text-xl border border-slate-200"
+              >-</button>
+              <span id="label-C" class="w-8 text-center font-black text-3xl md:text-4xl text-slate-800 leading-none">1</span>
+              <button 
+                id="btn-inc-C"
+                onclick="setValC(state.valC + 1)"
+                class="w-9 h-9 md:w-10 md:h-10 bg-slate-100 hover:bg-amber-100 hover:text-amber-700 active:scale-90 rounded-full flex items-center justify-center font-black text-slate-600 transition text-xl border border-slate-200"
+              >+</button>
+            </div>
+            
+            <div class="w-full h-[3px] bg-slate-800 my-2 rounded-full"></div>
+            
+            <!-- 分母 D -->
+            <div class="flex items-center gap-1 text-base">
+              <button 
+                id="btn-dec-D"
+                onclick="changeD(state.valD - 1)"
+                class="w-9 h-9 md:w-10 md:h-10 bg-slate-100 hover:bg-amber-100 hover:text-amber-700 active:scale-90 rounded-full flex items-center justify-center font-black text-slate-600 transition text-xl border border-slate-200"
+              >-</button>
+              <span id="label-D" class="w-8 text-center font-black text-3xl md:text-4xl text-slate-800 leading-none">3</span>
+              <button 
+                id="btn-inc-D"
+                onclick="changeD(state.valD + 1)"
+                class="w-9 h-9 md:w-10 md:h-10 bg-slate-100 hover:bg-amber-100 hover:text-amber-700 active:scale-90 rounded-full flex items-center justify-center font-black text-slate-600 transition text-xl border border-slate-200"
+              >+</button>
+            </div>
+          </div>
+          
+          <span class="text-[11px] font-black text-slate-500 mt-2">dL (かさ)</span>
+        </div>
+
+      </div>
+
+      <div class="text-[11px] text-slate-400 text-center leading-normal mt-1 pt-1.5 border-t border-slate-100">
+        ボタンを押すと、右側の図と式がかわるよ！
+      </div>
+    </section>
+
+    <!-- 中央カラム：図の描画 -->
+    <section class="md:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-200 p-3 flex flex-col items-center justify-center">
+      
+      <div class="relative border border-slate-100 rounded-xl p-2 bg-slate-50 flex flex-col items-center w-full max-w-[260px]">
+        
+        <!-- よこ1m -->
+        <div class="w-[204px] flex flex-col items-center mb-1">
+          <div class="w-full h-1.5 border-t-2 border-x-2 border-slate-400 rounded-t-sm"></div>
+          <span class="text-xs font-black text-slate-500 mt-0.5">よこ 1 m</span>
+        </div>
+
+        <div class="flex items-center">
+          <!-- たて1m -->
+          <div class="h-[204px] flex items-center mr-2">
+            <div class="w-1.5 h-full border-l-2 border-y-2 border-slate-400 rounded-l-sm flex flex-col justify-center items-center">
+              <span class="text-xs font-black text-slate-500 [writing-mode:vertical-lr] rotate-180 leading-none">たて 1 m</span>
+            </div>
+          </div>
+
+          <!-- 面積図SVG -->
+          <svg id="area-svg" width="220" height="220" class="bg-white border-2 border-slate-800 rounded shadow-sm">
+            <!-- JavaScriptで描画 -->
+          </svg>
+        </div>
+
+        <!-- 凡例 -->
+        <div class="w-full mt-3 flex flex-col gap-1 text-[11px] font-black text-slate-600 border-t pt-2 border-slate-200">
+          <div class="flex items-center gap-2">
+            <span class="w-3.5 h-3.5 bg-teal-100 border border-teal-300 rounded"></span>
+            <span>もとの面積 (1dLぶんでぬれる)</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="w-3.5 h-3.5 bg-teal-600 border border-teal-800 rounded"></span>
+            <span>重なったところ (答え)</span>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- 右カラム：図の解説と計算のまとめ（数字超特大！） -->
+    <section class="md:col-span-4 flex flex-col gap-3 justify-between">
+      
+      <!-- 図からわかること（数字と結果を大きく！） -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-3 md:p-4 flex-1 flex flex-col justify-center">
+        <h3 class="text-xs md:text-sm font-black text-slate-700 flex items-center gap-2 mb-2.5 border-b pb-1.5">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-teal-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          図からわかること
+        </h3>
+        
+        <div class="flex flex-col gap-2.5">
+          <!-- 1. 全体で何等分？ -->
+          <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200 flex justify-between items-center shadow-sm">
+            <div>
+              <span class="text-[10px] bg-slate-200 text-slate-700 px-2 py-0.5 rounded-md font-black">① 全体の等分数</span>
+              <p class="text-xs font-black text-slate-500 mt-1">たて <span id="explain-B" class="text-slate-900 text-base md:text-lg font-black">5</span> × よこ <span id="explain-D" class="text-slate-900 text-base md:text-lg font-black">3</span> に分けたので</p>
+            </div>
+            <div class="text-right">
+              <span id="explain-BD-result" class="text-xl md:text-2xl font-black text-rose-600 bg-white px-3.5 py-1.5 rounded-xl border-2 border-rose-200 shadow-sm block">
+                15 等分
+              </span>
+            </div>
+          </div>
+
+          <!-- 2. 重なったマスはいくつ？ -->
+          <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200 flex justify-between items-center shadow-sm">
+            <div>
+              <span class="text-[10px] bg-teal-100 text-teal-800 px-2 py-0.5 rounded-md font-black">② 答えのマスの数</span>
+              <p class="text-xs font-black text-slate-500 mt-1">たて <span id="explain-A" class="text-slate-900 text-base md:text-lg font-black">4</span> × よこ <span id="explain-C" class="text-slate-900 text-base md:text-lg font-black">1</span> なので</p>
+            </div>
+            <div class="text-right">
+              <span id="explain-AC-result" class="text-xl md:text-2xl font-black text-teal-600 bg-white px-3.5 py-1.5 rounded-xl border-2 border-teal-200 shadow-sm block">
+                4 こ
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 式のまとめ（黒板のように大きい数式） -->
+      <div class="bg-gradient-to-br from-slate-800 to-slate-900 text-white rounded-2xl p-3 md:p-4 shadow-md">
+        <span class="text-xs text-emerald-300 font-bold tracking-wider block mb-1">まとめの式</span>
+        
+        <!-- 特大サイズ分数掛け算 -->
+        <div class="flex items-center justify-center gap-2 md:gap-3 py-1">
+          
+          <!-- もと (分数) -->
+          <div class="inline-flex flex-col items-center justify-center leading-none text-2xl md:text-3.5xl font-black px-1.5">
+            <span id="formula-A">4</span>
+            <span class="bg-white w-9 h-[3px] md:h-[4px] my-1 rounded-full"></span>
+            <span id="formula-B">5</span>
+          </div>
+
+          <span class="text-slate-400 font-black text-xl md:text-2xl">×</span>
+          
+          <!-- かける (分数) -->
+          <div class="inline-flex flex-col items-center justify-center leading-none text-2xl md:text-3.5xl font-black px-1.5">
+            <span id="formula-C">1</span>
+            <span class="bg-white w-9 h-[3px] md:h-[4px] my-1 rounded-full"></span>
+            <span id="formula-D">3</span>
+          </div>
+
+          <span class="text-emerald-400 font-black text-xl md:text-2xl">=</span>
+          
+          <!-- 途中式 -->
+          <div class="bg-white/10 px-2 py-1.5 rounded-xl border border-white/10 scale-90">
+            <div class="inline-flex flex-col items-center justify-center leading-none text-xs md:text-sm font-black px-1 text-teal-200">
+              <span id="formula-mid-num">4 × 1</span>
+              <span class="bg-white/60 w-14 h-[1.5px] my-1"></span>
+              <span id="formula-mid-den">5 × 3</span>
+            </div>
+          </div>
+
+          <span class="text-emerald-400 font-black text-xl md:text-2xl">=</span>
+          
+          <!-- 答え (最大特大！) -->
+          <div class="bg-emerald-500 text-slate-950 px-3.5 py-2.5 rounded-2xl font-black shadow-lg border-2 border-emerald-400">
+            <div class="inline-flex flex-col items-center justify-center leading-none text-3xl md:text-5xl px-1">
+              <span id="formula-ans-num">4</span>
+              <span class="bg-slate-950 w-12 h-[3.5px] md:h-[4.5px] my-1.5 rounded-full"></span>
+              <span id="formula-ans-den">15</span>
+            </div>
+          </div>
+          
+          <span class="text-xs font-black text-slate-300 self-end mb-1">㎡</span>
+        </div>
+
+        <p class="text-[11px] text-slate-300 text-center leading-relaxed border-t border-white/10 pt-2.5 mt-2.5">
+          分母どうし（<span id="formula-desc-den" class="text-amber-300 font-black text-xs md:text-sm">5×3=15</span>）で <strong>全体を何等分するか</strong> を求めて、<br />
+          分子どうし（<span id="formula-desc-num" class="text-teal-300 font-black text-xs md:text-sm">4×1=4</span>）で <strong>ぬれているマスの数</strong> を求めています。
+        </p>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- 3. とてもシンプルなフッター -->
+  <footer class="text-center text-[10px] text-slate-400 mt-2.5 leading-none">
+    図を分けて色を重ね合わせることで、分母同士・分子同士をかけ算する理由がよくわかります。
+  </footer>
+
+  <!-- ロジックのJavaScript -->
+  <script>
+    // 状態の初期設定
+    const state = {
+      valA: 4, // 分子1
+      valB: 5, // 分母1
+      valC: 1, // 分子2
+      valD: 3  // 分母2
+    };
+
+    const svgSize = 220;
+    const padding = 8;
+    const graphSize = svgSize - padding * 2;
+
+    // A（分子1）の設定
+    function setValA(newA) {
+      if (newA < 1 || newA > state.valB) return;
+      state.valA = newA;
+      updateUI();
+    }
+
+    // B（分母1）の設定
+    function changeB(newB) {
+      if (newB < 1 || newB > 10) return;
+      state.valB = newB;
+      // 分子が分母を超えないように制御（分子 ≦ 分母）
+      if (state.valA > newB) {
+        state.valA = newB;
+      }
+      updateUI();
+    }
+
+    // C（分子2）の設定
+    function setValC(newC) {
+      if (newC < 1 || newC > state.valD) return;
+      state.valC = newC;
+      updateUI();
+    }
+
+    // D（分母2）の設定
+    function changeD(newD) {
+      if (newD < 1 || newD > 10) return;
+      state.valD = newD;
+      // 分子が分母を超えないように制御（分子 ≦ 分母）
+      if (state.valC > newD) {
+        state.valC = newD;
+      }
+      updateUI();
+    }
+
+    // リセット
+    function handleReset() {
+      state.valA = 4;
+      state.valB = 5;
+      state.valC = 1;
+      state.valD = 3;
+      updateUI();
+    }
+
+    // 画面の更新処理（Vanilla JSによる超高速レンダリング）
+    function updateUI() {
+      // 1. ラベルやボタンの有効・無効状態の変更
+      document.getElementById('label-A').innerText = state.valA;
+      document.getElementById('label-B').innerText = state.valB;
+      document.getElementById('label-C').innerText = state.valC;
+      document.getElementById('label-D').innerText = state.valD;
+
+      // ボタンの無効化処理 (分子A)
+      document.getElementById('btn-dec-A').disabled = (state.valA <= 1);
+      document.getElementById('btn-inc-A').disabled = (state.valA >= state.valB);
+      // ボタンの無効化処理 (分母B)
+      document.getElementById('btn-dec-B').disabled = (state.valB <= 1);
+      document.getElementById('btn-inc-B').disabled = (state.valB >= 10);
+      // ボタンの無効化処理 (分子C)
+      document.getElementById('btn-dec-C').disabled = (state.valC <= 1);
+      document.getElementById('btn-inc-C').disabled = (state.valC >= state.valD);
+      // ボタンの無効化処理 (分母D)
+      document.getElementById('btn-dec-D').disabled = (state.valD <= 1);
+      document.getElementById('btn-inc-D').disabled = (state.valD >= 10);
+
+      // 無効化されたボタンの見た目変更
+      const buttons = ['btn-dec-A', 'btn-inc-A', 'btn-dec-B', 'btn-inc-B', 'btn-dec-C', 'btn-inc-C', 'btn-dec-D', 'btn-inc-D'];
+      buttons.forEach(id => {
+        const btn = document.getElementById(id);
+        if (btn.disabled) {
+          btn.classList.add('opacity-20', 'pointer-events-none');
+        } else {
+          btn.classList.remove('opacity-20', 'pointer-events-none');
+        }
+      });
+
+      // 2. 「図からわかること」の更新
+      document.getElementById('explain-B').innerText = state.valB;
+      document.getElementById('explain-D').innerText = state.valD;
+      document.getElementById('explain-BD-result').innerText = `${state.valB * state.valD} 等分`;
+
+      document.getElementById('explain-A').innerText = state.valA;
+      document.getElementById('explain-C').innerText = state.valC;
+      document.getElementById('explain-AC-result').innerText = `${state.valA * state.valC} こ`;
+
+      // 3. まとめ数式の更新
+      document.getElementById('formula-A').innerText = state.valA;
+      document.getElementById('formula-B').innerText = state.valB;
+      document.getElementById('formula-C').innerText = state.valC;
+      document.getElementById('formula-D').innerText = state.valD;
+
+      document.getElementById('formula-mid-num').innerText = `${state.valA} × ${state.valC}`;
+      document.getElementById('formula-mid-den').innerText = `${state.valB} × ${state.valD}`;
+
+      document.getElementById('formula-ans-num').innerText = state.valA * state.valC;
+      document.getElementById('formula-ans-den').innerText = state.valB * state.valD;
+
+      document.getElementById('formula-desc-den').innerText = `${state.valB}×${state.valD}=${state.valB * state.valD}`;
+      document.getElementById('formula-desc-num').innerText = `${state.valA}×${state.valC}=${state.valA * state.valC}`;
+
+      // 4. SVG面積図の再描画
+      drawSVG();
+    }
+
+    // SVG領域の構築
+    function drawSVG() {
+      const svg = document.getElementById('area-svg');
+      svg.innerHTML = ''; // 一旦クリア
+
+      // SVG Namespace
+      const svgNS = "http://www.w3.org/2000/svg";
+
+      // もとの面積 A/B ぬりつぶし (薄エメラルドグリーン)
+      const rectOriginal = document.createElementNS(svgNS, 'rect');
+      rectOriginal.setAttribute('x', padding);
+      rectOriginal.setAttribute('y', padding + graphSize * (1 - state.valA / state.valB));
+      rectOriginal.setAttribute('width', graphSize);
+      rectOriginal.setAttribute('height', graphSize * (state.valA / state.valB));
+      rectOriginal.setAttribute('fill', '#ccfbf1');
+      rectOriginal.setAttribute('opacity', '0.9');
+      svg.appendChild(rectOriginal);
+
+      // 重なったところ (答え) ぬりつぶし (濃いエメラルドグリーン)
+      const rectOverlap = document.createElementNS(svgNS, 'rect');
+      rectOverlap.setAttribute('x', padding);
+      rectOverlap.setAttribute('y', padding + graphSize * (1 - state.valA / state.valB));
+      rectOverlap.setAttribute('width', graphSize * (state.valC / state.valD));
+      rectOverlap.setAttribute('height', graphSize * (state.valA / state.valB));
+      rectOverlap.setAttribute('fill', '#0d9488');
+      rectOverlap.setAttribute('opacity', '0.85');
+      svg.appendChild(rectOverlap);
+
+      // たて分割線 (B分割：分母が1の時は引かない)
+      if (state.valB > 1) {
+        for (let i = 1; i < state.valB; i++) {
+          const y = padding + (graphSize / state.valB) * i;
+          const lineY = document.createElementNS(svgNS, 'line');
+          lineY.setAttribute('x1', padding);
+          lineY.setAttribute('y1', y);
+          lineY.setAttribute('x2', padding + graphSize);
+          lineY.setAttribute('y2', y);
+          lineY.setAttribute('stroke', '#334155');
+          lineY.setAttribute('stroke-width', '1');
+          svg.appendChild(lineY);
+        }
+      }
+
+      // よこ分割の境界線 (D分割：分母が1の時は引かない)
+      if (state.valD > 1) {
+        for (let i = 1; i < state.valD; i++) {
+          const x = padding + (graphSize / state.valD) * i;
+          const lineX = document.createElementNS(svgNS, 'line');
+          lineX.setAttribute('x1', x);
+          lineX.setAttribute('y1', padding);
+          lineX.setAttribute('x2', x);
+          lineX.setAttribute('y2', padding + graphSize);
+          lineX.setAttribute('stroke', '#1e293b');
+          lineX.setAttribute('stroke-width', '1.5');
+          lineX.setAttribute('stroke-dasharray', '2,2');
+          svg.appendChild(lineX);
+        }
+      }
+
+      // 外枠
+      const borderRect = document.createElementNS(svgNS, 'rect');
+      borderRect.setAttribute('x', padding);
+      borderRect.setAttribute('y', padding);
+      borderRect.setAttribute('width', graphSize);
+      borderRect.setAttribute('height', graphSize);
+      borderRect.setAttribute('fill', 'none');
+      borderRect.setAttribute('stroke', '#1e293b');
+      borderRect.setAttribute('stroke-width', '2');
+      svg.appendChild(borderRect);
+    }
+
+    // 初回ロード時の起動
+    window.onload = function() {
+      updateUI();
+    };
+  </script>
+</body>
+</html>
